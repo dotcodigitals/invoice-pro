@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Invoice Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <section id="authView" class="auth-shell">
+    <div class="auth-hero">
+      <div class="brand brand-light"><span class="brand-mark">IP</span><span>Invoice Pro</span></div>
+      <div class="hero-copy">
+        <span class="eyebrow">Invoices made simple</span>
+        <h1>Create polished invoices and receipts in minutes.</h1>
+        <p>Built for small businesses that need a fast, professional way to bill clients, track payments, and stay organized.</p>
+        <div class="feature-row">
+          <span>✓ Professional PDFs</span><span>✓ Payment tracking</span><span>✓ Mobile friendly</span>
+        </div>
+      </div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="mobile-brand brand"><span class="brand-mark">IP</span><span>Invoice Pro</span></div>
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authSubtitle">Sign in to manage your business documents.</p>
+        <form id="authForm">
+          <div id="signupFields" hidden>
+            <label>Full name<input id="fullName" autocomplete="name" /></label>
+            <label>Business name<input id="businessName" autocomplete="organization" /></label>
+          </div>
+          <label>Email<input id="email" type="email" autocomplete="email" required /></label>
+          <label>Password<input id="password" type="password" autocomplete="current-password" minlength="6" required /></label>
+          <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+        </form>
+        <button class="link-btn" id="toggleAuth">New here? Create an account</button>
+        <button class="link-btn muted" id="forgotPassword">Forgot password?</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="appView" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">IP</span><span>Invoice Pro</span></div>
+      <nav id="nav">
+        <button class="nav-item active" data-page="dashboard">Dashboard</button>
+        <button class="nav-item" data-page="documents">Invoices & receipts</button>
+        <button class="nav-item" data-page="clients">Clients</button>
+        <button class="nav-item" data-page="catalog">Products & services</button>
+        <button class="nav-item" data-page="settings">Business settings</button>
+        <button class="nav-item admin-only" data-page="admin" hidden>Owner admin</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-chip"><div class="avatar" id="avatar">U</div><div><strong id="sidebarName">User</strong><small id="sidebarEmail"></small></div></div>
+        <button class="btn btn-ghost btn-block" id="signOut">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow" id="pageEyebrow">Overview</p><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><button class="btn btn-secondary" id="newReceiptBtn">New receipt</button><button class="btn btn-primary" id="newInvoiceBtn">+ New invoice</button></div>
+      </header>
+
+      <section id="page-dashboard" class="page active">
+        <div class="stat-grid">
+          <article class="stat-card"><span>Total invoiced</span><strong id="statInvoiced">$0.00</strong><small>All non-cancelled invoices</small></article>
+          <article class="stat-card"><span>Outstanding</span><strong id="statOutstanding">$0.00</strong><small>Still waiting for payment</small></article>
+          <article class="stat-card"><span>Paid</span><strong id="statPaid">$0.00</strong><small>Collected so far</small></article>
+          <article class="stat-card"><span>Clients</span><strong id="statClients">0</strong><small>Saved client records</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel panel-wide"><div class="panel-head"><div><h3>Recent activity</h3><p>Your latest invoices and receipts</p></div><button class="link-btn" data-go="documents">View all</button></div><div id="recentDocuments" class="table-wrap"></div></article>
+          <article class="panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Get work done faster</p></div></div><div class="quick-grid"><button data-action="invoice">Create invoice</button><button data-action="receipt">Create receipt</button><button data-action="client">Add client</button><button data-go="settings">Update branding</button></div></article>
+        </div>
+      </section>
+
+      <section id="page-documents" class="page"><div class="panel"><div class="panel-head"><div><h3>Invoices & receipts</h3><p>Search and manage all documents.</p></div><input id="documentSearch" class="search" placeholder="Search number or client" /></div><div id="documentsTable" class="table-wrap"></div></div></section>
+      <section id="page-clients" class="page"><div class="panel"><div class="panel-head"><div><h3>Clients</h3><p>Save details for faster billing.</p></div><button class="btn btn-primary" id="addClientBtn">+ Add client</button></div><div id="clientsGrid" class="card-grid"></div></div></section>
+      <section id="page-catalog" class="page"><div class="panel"><div class="panel-head"><div><h3>Products & services</h3><p>Reuse your common line items.</p></div><button class="btn btn-primary" id="addCatalogBtn">+ Add item</button></div><div id="catalogGrid" class="card-grid"></div></div></section>
+      <section id="page-settings" class="page"><div class="panel form-panel"><div class="panel-head"><div><h3>Business profile</h3><p>This information appears on your documents.</p></div></div><form id="settingsForm" class="form-grid"><label>Business name<input id="setBusinessName" required /></label><label>Email<input id="setEmail" type="email" /></label><label>Phone<input id="setPhone" /></label><label>Website<input id="setWebsite" /></label><label class="span-2">Address<input id="setAddress" /></label><label>City<input id="setCity" /></label><label>State<input id="setState" /></label><label>ZIP code<input id="setZip" /></label><label>Tax ID<input id="setTaxId" /></label><label>Accent color<input id="setColor" type="color" value="#2563eb" /></label><label>Default tax rate<input id="setTaxRate" type="number" step="0.01" min="0" /></label><label class="span-2">Payment instructions<textarea id="setPaymentInstructions"></textarea></label><div class="span-2"><button class="btn btn-primary">Save settings</button></div></form></div></section>
+      <section id="page-admin" class="page"><div class="admin-banner"><div><span class="eyebrow">Platform owner</span><h2>Invoice Pro usage dashboard</h2><p>See how many businesses are signing up and how actively they are using the app.</p></div></div><div class="stat-grid admin-stats"><article class="stat-card"><span>Registered users</span><strong id="adminUsers">0</strong></article><article class="stat-card"><span>Active users (30d)</span><strong id="adminActive">0</strong></article><article class="stat-card"><span>Total invoices</span><strong id="adminInvoices">0</strong></article><article class="stat-card"><span>Documents created</span><strong id="adminDocuments">0</strong></article></div><div class="panel"><div class="panel-head"><div><h3>Business accounts</h3><p>Usage by customer account.</p></div></div><div id="adminUsersTable" class="table-wrap"></div></div></section>
+    </main>
+  </div>
+
+  <dialog id="modal" class="modal"><form method="dialog" id="modalForm"><div class="modal-head"><div><span class="eyebrow" id="modalEyebrow"></span><h2 id="modalTitle"></h2></div><button class="icon-btn" value="cancel">×</button></div><div id="modalBody"></div></form></dialog>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
