@@ -3,94 +3,274 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Invoice Pro</title>
+  <meta name="theme-color" content="#5b5cf0" />
+  <meta name="description" content="Create professional invoices and receipts, track payments, and manage clients from one simple dashboard." />
+  <title>Invoice Pro — Smart invoicing for small business</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <section id="authView" class="auth-shell">
     <div class="auth-hero">
-      <div class="brand brand-light"><span class="brand-mark">IP</span><span>Invoice Pro</span></div>
-      <div class="hero-copy">
-        <span class="eyebrow">Invoices made simple</span>
-        <h1>Create polished invoices and receipts in minutes.</h1>
-        <p>Built for small businesses that need a fast, professional way to bill clients, track payments, and stay organized.</p>
+      <div class="auth-orb auth-orb-one"></div>
+      <div class="auth-orb auth-orb-two"></div>
+
+      <div class="brand brand-light">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 3.75h8.5L19 7.25v13H7z"/><path d="M15.5 3.75v3.5H19M10 11h6M10 14.5h6M10 18h4"/></svg>
+        </span>
+        <span class="brand-copy">Invoice Pro<small>Smart business billing</small></span>
+      </div>
+
+      <div class="hero-content">
+        <span class="hero-kicker"><i></i> Built for growing businesses</span>
+        <h1>Get paid faster.<br><span>Look professional</span> doing it.</h1>
+        <p>Create polished invoices and receipts, keep client records organized, and see what is paid or outstanding from one simple dashboard.</p>
+
         <div class="feature-row">
-          <span>✓ Professional PDFs</span><span>✓ Payment tracking</span><span>✓ Mobile friendly</span>
+          <span><b>✓</b> Professional documents</span>
+          <span><b>✓</b> Secure cloud access</span>
+          <span><b>✓</b> Works on every device</span>
         </div>
       </div>
+
+      <div class="invoice-mockup" aria-hidden="true">
+        <div class="mockup-top">
+          <div class="mock-logo">IP</div>
+          <div class="mock-title"><strong>INVOICE</strong><span>#INV-2026-00128</span></div>
+        </div>
+        <div class="mock-meta">
+          <div><small>Billed to</small><strong>Harbor &amp; Co.</strong><span>Brooklyn, NY</span></div>
+          <div class="mock-due"><small>Amount due</small><strong>$2,480.00</strong><span>Due Aug 15, 2026</span></div>
+        </div>
+        <div class="mock-lines">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="mock-total"><span>Total</span><strong>$2,480.00</strong></div>
+        <div class="paid-stamp">READY TO SEND</div>
+      </div>
+
+      <p class="auth-credit">A LIW WORGS INC digital business solution</p>
     </div>
+
     <div class="auth-panel">
-      <div class="auth-card">
-        <div class="mobile-brand brand"><span class="brand-mark">IP</span><span>Invoice Pro</span></div>
-        <h2 id="authTitle">Welcome back</h2>
-        <p id="authSubtitle">Sign in to manage your business documents.</p>
-        <form id="authForm">
+      <div class="auth-panel-inner">
+        <div class="mobile-brand brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 3.75h8.5L19 7.25v13H7z"/><path d="M15.5 3.75v3.5H19M10 11h6M10 14.5h6M10 18h4"/></svg>
+          </span>
+          <span class="brand-copy">Invoice Pro<small>Smart business billing</small></span>
+        </div>
+
+        <div class="auth-heading">
+          <span class="auth-pill">Secure business portal</span>
+          <h2 id="authTitle">Welcome back</h2>
+          <p id="authSubtitle">Sign in to manage your invoices, receipts, and clients.</p>
+        </div>
+
+        <form id="authForm" class="auth-form">
           <div id="signupFields" hidden>
-            <label>Full name<input id="fullName" autocomplete="name" /></label>
-            <label>Business name<input id="businessName" autocomplete="organization" /></label>
+            <label><span>Full name</span><input id="fullName" autocomplete="name" placeholder="Your full name" /></label>
+            <label><span>Business name</span><input id="businessName" autocomplete="organization" placeholder="Your business name" /></label>
           </div>
-          <label>Email<input id="email" type="email" autocomplete="email" required /></label>
-          <label>Password<input id="password" type="password" autocomplete="current-password" minlength="6" required /></label>
-          <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+          <label><span>Email address</span><input id="email" type="email" autocomplete="email" placeholder="name@business.com" required /></label>
+          <label><span>Password</span><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required /></label>
+          <button class="btn btn-primary btn-block auth-submit" type="submit" id="authSubmit">
+            <span>Sign in</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </form>
-        <button class="link-btn" id="toggleAuth">New here? Create an account</button>
-        <button class="link-btn muted" id="forgotPassword">Forgot password?</button>
+
+        <div class="auth-links">
+          <button class="link-btn" id="toggleAuth">New here? Create an account</button>
+          <button class="link-btn muted" id="forgotPassword">Forgot password?</button>
+        </div>
+
+        <div class="auth-trust">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Your business records are private and protected.</span>
+        </div>
       </div>
     </div>
   </section>
 
   <div id="appView" class="app-shell" hidden>
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">IP</span><span>Invoice Pro</span></div>
+      <div class="brand sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 3.75h8.5L19 7.25v13H7z"/><path d="M15.5 3.75v3.5H19M10 11h6M10 14.5h6M10 18h4"/></svg>
+        </span>
+        <span class="brand-copy">Invoice Pro<small>Business workspace</small></span>
+      </div>
+
+      <div class="nav-label">Workspace</div>
       <nav id="nav">
-        <button class="nav-item active" data-page="dashboard">Dashboard</button>
-        <button class="nav-item" data-page="documents">Invoices & receipts</button>
-        <button class="nav-item" data-page="clients">Clients</button>
-        <button class="nav-item" data-page="catalog">Products & services</button>
-        <button class="nav-item" data-page="settings">Business settings</button>
-        <button class="nav-item admin-only" data-page="admin" hidden>Owner admin</button>
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="documents">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg></span><span>Invoices &amp; receipts</span>
+        </button>
+        <button class="nav-item" data-page="clients">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.4-5 5.5-5s4.9 1.8 5.5 5M16 8h5M18.5 5.5v5"/></svg></span><span>Clients</span>
+        </button>
+        <button class="nav-item" data-page="catalog">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5z"/><path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg></span><span>Products &amp; services</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></span><span>Business settings</span>
+        </button>
+        <button class="nav-item admin-only" data-page="admin" hidden>
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6z"/><path d="M9 12h6M12 9v6"/></svg></span><span>Owner admin</span>
+        </button>
       </nav>
+
       <div class="sidebar-bottom">
-        <div class="user-chip"><div class="avatar" id="avatar">U</div><div><strong id="sidebarName">User</strong><small id="sidebarEmail"></small></div></div>
-        <button class="btn btn-ghost btn-block" id="signOut">Sign out</button>
+        <div class="user-chip">
+          <div class="avatar" id="avatar">U</div>
+          <div class="user-copy"><strong id="sidebarName">User</strong><small id="sidebarEmail"></small></div>
+        </div>
+        <button class="btn btn-sidebar btn-block" id="signOut">
+          <svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10"/></svg><span>Sign out</span>
+        </button>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <div><p class="eyebrow" id="pageEyebrow">Overview</p><h1 id="pageTitle">Dashboard</h1></div>
-        <div class="top-actions"><button class="btn btn-secondary" id="newReceiptBtn">New receipt</button><button class="btn btn-primary" id="newInvoiceBtn">+ New invoice</button></div>
+        <div class="page-heading">
+          <p class="eyebrow" id="pageEyebrow">Business overview</p>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-secondary" id="newReceiptBtn"><span class="btn-symbol">+</span> New receipt</button>
+          <button class="btn btn-primary" id="newInvoiceBtn"><span class="btn-symbol">+</span> New invoice</button>
+        </div>
       </header>
 
       <section id="page-dashboard" class="page active">
+        <article class="welcome-panel">
+          <div class="welcome-content">
+            <span class="welcome-chip">Your billing command center</span>
+            <h2>Stay organized. Bill confidently.</h2>
+            <p>Create invoices, record receipts, and keep a clear view of money coming into your business.</p>
+            <button class="welcome-action" data-action="invoice">Create an invoice <span>→</span></button>
+          </div>
+          <div class="welcome-visual" aria-hidden="true">
+            <div class="mini-doc doc-back"></div>
+            <div class="mini-doc doc-front"><span></span><b></b><i></i><i></i><em>$1,840.00</em></div>
+          </div>
+        </article>
+
+        <div class="section-heading"><div><span>At a glance</span><h2>Business summary</h2></div></div>
         <div class="stat-grid">
-          <article class="stat-card"><span>Total invoiced</span><strong id="statInvoiced">$0.00</strong><small>All non-cancelled invoices</small></article>
-          <article class="stat-card"><span>Outstanding</span><strong id="statOutstanding">$0.00</strong><small>Still waiting for payment</small></article>
-          <article class="stat-card"><span>Paid</span><strong id="statPaid">$0.00</strong><small>Collected so far</small></article>
-          <article class="stat-card"><span>Clients</span><strong id="statClients">0</strong><small>Saved client records</small></article>
+          <article class="stat-card stat-purple">
+            <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span><span class="stat-label">Total invoiced</span></div>
+            <strong id="statInvoiced">$0.00</strong><small>All active invoices</small>
+          </article>
+          <article class="stat-card stat-amber">
+            <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="stat-label">Outstanding</span></div>
+            <strong id="statOutstanding">$0.00</strong><small>Waiting for payment</small>
+          </article>
+          <article class="stat-card stat-green">
+            <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span class="stat-label">Paid</span></div>
+            <strong id="statPaid">$0.00</strong><small>Collected so far</small>
+          </article>
+          <article class="stat-card stat-blue">
+            <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.4-5 5.5-5s4.9 1.8 5.5 5M16 8h5M18.5 5.5v5"/></svg></span><span class="stat-label">Clients</span></div>
+            <strong id="statClients">0</strong><small>Saved client records</small>
+          </article>
         </div>
+
         <div class="dashboard-grid">
-          <article class="panel panel-wide"><div class="panel-head"><div><h3>Recent activity</h3><p>Your latest invoices and receipts</p></div><button class="link-btn" data-go="documents">View all</button></div><div id="recentDocuments" class="table-wrap"></div></article>
-          <article class="panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Get work done faster</p></div></div><div class="quick-grid"><button data-action="invoice">Create invoice</button><button data-action="receipt">Create receipt</button><button data-action="client">Add client</button><button data-go="settings">Update branding</button></div></article>
+          <article class="panel panel-wide">
+            <div class="panel-head"><div><span class="panel-kicker">Activity</span><h3>Recent invoices &amp; receipts</h3><p>Your newest business documents appear here.</p></div><button class="link-btn arrow-link" data-go="documents">View all <span>→</span></button></div>
+            <div id="recentDocuments" class="table-wrap"></div>
+          </article>
+          <article class="panel quick-panel">
+            <div class="panel-head"><div><span class="panel-kicker">Shortcuts</span><h3>Quick actions</h3><p>Start your most common tasks.</p></div></div>
+            <div class="quick-grid">
+              <button data-action="invoice"><span class="quick-icon qi-purple"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h5"/></svg></span><span><strong>Create invoice</strong><small>Bill a customer</small></span><b>›</b></button>
+              <button data-action="receipt"><span class="quick-icon qi-green"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span><strong>Create receipt</strong><small>Record a payment</small></span><b>›</b></button>
+              <button data-action="client"><span class="quick-icon qi-blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.4-5 5.5-5s4.9 1.8 5.5 5M16 8h5M18.5 5.5v5"/></svg></span><span><strong>Add client</strong><small>Save contact details</small></span><b>›</b></button>
+              <button data-go="settings"><span class="quick-icon qi-amber"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16V8M12 16V4M17 16v-6"/></svg></span><span><strong>Update branding</strong><small>Customize your account</small></span><b>›</b></button>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section id="page-documents" class="page"><div class="panel"><div class="panel-head"><div><h3>Invoices & receipts</h3><p>Search and manage all documents.</p></div><input id="documentSearch" class="search" placeholder="Search number or client" /></div><div id="documentsTable" class="table-wrap"></div></div></section>
-      <section id="page-clients" class="page"><div class="panel"><div class="panel-head"><div><h3>Clients</h3><p>Save details for faster billing.</p></div><button class="btn btn-primary" id="addClientBtn">+ Add client</button></div><div id="clientsGrid" class="card-grid"></div></div></section>
-      <section id="page-catalog" class="page"><div class="panel"><div class="panel-head"><div><h3>Products & services</h3><p>Reuse your common line items.</p></div><button class="btn btn-primary" id="addCatalogBtn">+ Add item</button></div><div id="catalogGrid" class="card-grid"></div></div></section>
-      <section id="page-settings" class="page"><div class="panel form-panel"><div class="panel-head"><div><h3>Business profile</h3><p>This information appears on your documents.</p></div></div><form id="settingsForm" class="form-grid"><label>Business name<input id="setBusinessName" required /></label><label>Email<input id="setEmail" type="email" /></label><label>Phone<input id="setPhone" /></label><label>Website<input id="setWebsite" /></label><label class="span-2">Address<input id="setAddress" /></label><label>City<input id="setCity" /></label><label>State<input id="setState" /></label><label>ZIP code<input id="setZip" /></label><label>Tax ID<input id="setTaxId" /></label><label>Accent color<input id="setColor" type="color" value="#2563eb" /></label><label>Default tax rate<input id="setTaxRate" type="number" step="0.01" min="0" /></label><label class="span-2">Payment instructions<textarea id="setPaymentInstructions"></textarea></label><div class="span-2"><button class="btn btn-primary">Save settings</button></div></form></div></section>
-      <section id="page-admin" class="page"><div class="admin-banner"><div><span class="eyebrow">Platform owner</span><h2>Invoice Pro usage dashboard</h2><p>See how many businesses are signing up and how actively they are using the app.</p></div></div><div class="stat-grid admin-stats"><article class="stat-card"><span>Registered users</span><strong id="adminUsers">0</strong></article><article class="stat-card"><span>Active users (30d)</span><strong id="adminActive">0</strong></article><article class="stat-card"><span>Total invoices</span><strong id="adminInvoices">0</strong></article><article class="stat-card"><span>Documents created</span><strong id="adminDocuments">0</strong></article></div><div class="panel"><div class="panel-head"><div><h3>Business accounts</h3><p>Usage by customer account.</p></div></div><div id="adminUsersTable" class="table-wrap"></div></div></section>
+      <section id="page-documents" class="page">
+        <div class="page-intro"><div><span>Billing documents</span><h2>Invoices &amp; receipts</h2><p>Search, review, and manage everything you have created.</p></div></div>
+        <div class="panel">
+          <div class="panel-head panel-head-tools"><div><span class="panel-kicker">All documents</span><h3>Your billing history</h3></div><div class="search-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="documentSearch" class="search" placeholder="Search invoice number or client" /></div></div>
+          <div id="documentsTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="page-clients" class="page">
+        <div class="page-intro page-intro-actions"><div><span>Customer records</span><h2>Clients</h2><p>Save client details once and create invoices faster.</p></div><button class="btn btn-primary" id="addClientBtn"><span class="btn-symbol">+</span> Add client</button></div>
+        <div class="panel"><div id="clientsGrid" class="card-grid"></div></div>
+      </section>
+
+      <section id="page-catalog" class="page">
+        <div class="page-intro page-intro-actions"><div><span>Reusable items</span><h2>Products &amp; services</h2><p>Save common services and prices for faster billing.</p></div><button class="btn btn-primary" id="addCatalogBtn"><span class="btn-symbol">+</span> Add item</button></div>
+        <div class="panel"><div id="catalogGrid" class="card-grid"></div></div>
+      </section>
+
+      <section id="page-settings" class="page">
+        <div class="page-intro"><div><span>Your brand</span><h2>Business settings</h2><p>These details appear on invoices and receipts.</p></div></div>
+        <div class="settings-layout">
+          <aside class="settings-tip"><span class="tip-icon">✦</span><h3>Make it yours</h3><p>Add accurate business details and choose an accent color that matches your brand.</p><div class="tip-line"><b>Tip</b><span>Complete profiles make invoices look more trustworthy.</span></div></aside>
+          <div class="panel form-panel">
+            <div class="panel-head"><div><span class="panel-kicker">Business profile</span><h3>Company information</h3><p>Keep your contact and payment information current.</p></div></div>
+            <form id="settingsForm" class="form-grid">
+              <label><span>Business name</span><input id="setBusinessName" required /></label>
+              <label><span>Business email</span><input id="setEmail" type="email" /></label>
+              <label><span>Phone</span><input id="setPhone" /></label>
+              <label><span>Website</span><input id="setWebsite" /></label>
+              <label class="span-2"><span>Street address</span><input id="setAddress" /></label>
+              <label><span>City</span><input id="setCity" /></label>
+              <label><span>State</span><input id="setState" /></label>
+              <label><span>ZIP code</span><input id="setZip" /></label>
+              <label><span>Tax ID</span><input id="setTaxId" /></label>
+              <label><span>Accent color</span><div class="color-field"><input id="setColor" type="color" value="#5b5cf0" /><span>Choose brand color</span></div></label>
+              <label><span>Default tax rate</span><div class="input-suffix"><input id="setTaxRate" type="number" step="0.01" min="0" /><b>%</b></div></label>
+              <label class="span-2"><span>Payment instructions</span><textarea id="setPaymentInstructions" placeholder="Example: Pay by Zelle, card, check, or bank transfer..."></textarea></label>
+              <div class="span-2 form-footer"><button class="btn btn-primary">Save business settings</button></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-admin" class="page">
+        <div class="admin-banner"><div><span class="admin-pill">Platform owner</span><h2>Invoice Pro usage center</h2><p>Track account growth and see how actively businesses are using the platform.</p></div><div class="admin-shield"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div></div>
+        <div class="stat-grid admin-stats">
+          <article class="stat-card"><span class="stat-label">Registered users</span><strong id="adminUsers">0</strong><small>Total customer accounts</small></article>
+          <article class="stat-card"><span class="stat-label">Active users (30d)</span><strong id="adminActive">0</strong><small>Recent platform activity</small></article>
+          <article class="stat-card"><span class="stat-label">Total invoices</span><strong id="adminInvoices">0</strong><small>Invoices created</small></article>
+          <article class="stat-card"><span class="stat-label">Documents created</span><strong id="adminDocuments">0</strong><small>Invoices and receipts</small></article>
+        </div>
+        <div class="panel"><div class="panel-head"><div><span class="panel-kicker">Customer usage</span><h3>Business accounts</h3><p>See account activity across the platform.</p></div></div><div id="adminUsersTable" class="table-wrap"></div></div>
+      </section>
     </main>
   </div>
 
-  <dialog id="modal" class="modal"><form method="dialog" id="modalForm"><div class="modal-head"><div><span class="eyebrow" id="modalEyebrow"></span><h2 id="modalTitle"></h2></div><button class="icon-btn" value="cancel">×</button></div><div id="modalBody"></div></form></dialog>
+  <dialog id="modal" class="modal">
+    <form method="dialog" id="modalForm">
+      <div class="modal-head">
+        <div><span class="eyebrow" id="modalEyebrow"></span><h2 id="modalTitle"></h2></div>
+        <button class="icon-btn" value="cancel" aria-label="Close dialog">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </form>
+  </dialog>
+
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
