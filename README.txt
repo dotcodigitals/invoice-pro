@@ -1,22 +1,33 @@
-INVOICE PRO STABLE UI FIX
+INVOICE PRO PREMIUM UPGRADE
 
-1. Open your GitHub repository:
-   https://github.com/dotcodigitals/invoice-pro
+WHAT THIS ADDS
+- Business logo upload, drag-and-drop, preview, compression, removal, and Supabase saving
+- Logo shown in the business workspace and on document previews
+- Branded PDF invoice and receipt downloads
+- View, PDF, and Mark Paid document controls
+- Better invoice builder with reusable catalog selection
+- Fixed or percentage discounts
+- Tax, shipping, notes, terms, payment method, and payment reference
+- Expanded business and client address fields
+- Invoice and receipt prefixes
+- Currency selection
+- Client and catalog deletion
+- Cleaner loading flow to prevent the login and dashboard from overlapping
+- Improved owner analytics table
 
-2. Open index.html.
+INSTALLATION
+1. Open https://github.com/dotcodigitals/invoice-pro
+2. Replace the repository's index.html with the index.html in this package.
+3. Open the js folder and replace js/app.js with the app.js in this package.
+4. Leave js/config.js unchanged.
+5. Commit both files to the main branch.
+6. Wait 1–3 minutes for GitHub Pages to update.
+7. Open:
+   https://dotcodigitals.github.io/invoice-pro/?upgrade=premium
+8. Press Ctrl + Shift + R once.
 
-3. Click the pencil/edit button.
+DATABASE
+The existing Supabase businesses table already contains logo_data_url and the other fields used by this upgrade. No new SQL should be required.
 
-4. Select all existing code and delete it.
-
-5. Paste the complete contents of this replacement index.html.
-
-6. Commit the change to the main branch.
-
-This replacement contains its own CSS, so assets/styles.css is no longer used.
-The existing js/app.js and js/config.js files remain unchanged.
-
-After GitHub Pages updates, open:
-https://dotcodigitals.github.io/invoice-pro/?v=2
-
-Then press Ctrl + Shift + R once.
+LOGO STORAGE
+Logos are resized and compressed in the browser, then stored privately in the signed-in business row. This avoids requiring a paid storage service for the first version.
