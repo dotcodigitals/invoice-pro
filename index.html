@@ -264,8 +264,10 @@
     .table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse}
     .data-table th,.data-table td{padding:12px 9px;border-bottom:1px solid #edf0f3;text-align:left;font-size:12px;white-space:nowrap}
     .data-table th{color:#7a8496;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
-    .table-actions{display:flex;gap:6px}
+    .table-actions{display:flex;gap:6px;flex-wrap:wrap;min-width:250px}
     .action-btn{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:#344054;font-size:10px;font-weight:800;cursor:pointer}
+    .action-btn.action-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .send-meta{display:block;margin-top:4px;color:#7b8798;font-size:9px}
     .action-btn:hover{border-color:#b8c7ec;background:#f7f9ff;color:var(--primary)}
     .action-btn.paid{color:var(--success)}
     .badge{display:inline-flex;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:800;text-transform:capitalize}
@@ -296,6 +298,17 @@
     .logo-drop strong{display:block;font-size:12px}.logo-drop span{display:block;margin-top:4px;color:var(--muted);font-size:10px}
     .logo-actions{display:flex;gap:8px;margin-top:10px}.logo-actions .btn{flex:1}
     .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.span-2{grid-column:span 2}.form-footer{display:flex;justify-content:flex-end}
+    .field-hint{margin-top:-3px;color:var(--muted-2);font-size:10px;font-weight:500;line-height:1.45}
+    .checkbox-label{display:flex!important;flex-direction:row!important;align-items:center;gap:9px!important;padding:10px 0}
+    .checkbox-label input{width:18px;height:18px;margin:0;box-shadow:none}
+    .email-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:17px}
+    .email-summary div{padding:13px;border-radius:11px;background:#f7f9fc;border:1px solid #edf0f4}
+    .email-summary span,.email-summary strong{display:block}
+    .email-summary span{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+    .email-summary strong{margin-top:5px;font-size:13px}
+    .service-note{padding:12px 14px;border-radius:10px;background:#eef4ff;color:#31528a;font-size:11px;line-height:1.55}
+    .payment-callout{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding:16px;border-radius:12px;background:linear-gradient(135deg,#173b96,var(--primary));color:#fff}
+    .payment-callout span{font-size:11px}.payment-callout strong{font-size:22px}
     .color-field,.input-suffix{display:flex;align-items:center;gap:10px}.color-field input{width:55px;height:44px;padding:4px}.color-field span{color:var(--muted);font-size:12px}
     .input-suffix{position:relative}.input-suffix b{position:absolute;right:13px;color:var(--muted)}
     .admin-banner{display:flex;align-items:center;justify-content:space-between;gap:25px;margin-bottom:16px;padding:27px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#111827,#263d78)}
@@ -499,6 +512,10 @@
               <label><span>Default tax rate</span><div class="input-suffix"><input id="setTaxRate" type="number" step="0.01" min="0"><b>%</b></div></label>
               <label class="span-2"><span>Default terms</span><textarea id="setTerms" placeholder="Payment is due by the date shown on this invoice."></textarea></label>
               <label class="span-2"><span>Payment instructions</span><textarea id="setPaymentInstructions" placeholder="Example: Pay by Zelle, card, check, or bank transfer..."></textarea></label>
+              <label><span>Email reply-to address</span><input id="setEmailReplyTo" type="email" placeholder="billing@yourbusiness.com"><small class="field-hint">Client replies are sent here.</small></label>
+              <label><span>Online payment link</span><input id="setPaymentLink" type="url" placeholder="https://..."><small class="field-hint">Shown as a Pay Invoice button in emails.</small></label>
+              <label class="span-2"><span>Email subject template</span><input id="setEmailSubject" placeholder="Invoice {number} from {business}"><small class="field-hint">Tokens: {client}, {business}, {number}, {kind}, {total}, {balance}, {due_date}</small></label>
+              <label class="span-2"><span>Email message template</span><textarea id="setEmailMessage" rows="8" placeholder="Hello {client}, ..."></textarea><small class="field-hint">This message is editable before every email is sent.</small></label>
               <div class="span-2 form-footer"><button class="btn btn-primary" id="saveSettingsBtn">Save business settings</button></div>
             </form>
           </div>
@@ -525,6 +542,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="js/app.js?v=20260723-premium"></script>
+  <script type="module" src="js/app.js?v=20260723-email-upgrade-1"></script>
 </body>
 </html>

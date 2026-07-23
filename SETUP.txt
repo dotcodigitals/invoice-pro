@@ -1,0 +1,57 @@
+INVOICE PRO — EMAIL & PAYMENT UPGRADE
+
+FILES TO REPLACE IN GITHUB
+1. index.html
+2. js/app.js
+
+DO NOT REPLACE
+- js/config.js
+
+WHAT IS ALREADY INSTALLED IN SUPABASE
+- Database columns for logos, email templates, send history, payment tracking, and reminders
+- email_deliveries history table
+- duplicate_document database function
+- send-invoice-email Edge Function with JWT authentication
+
+ONE-TIME EMAIL PROVIDER SETUP
+1. Create a Resend account.
+2. Verify a sending domain you control, such as liwworgs.com or a subdomain.
+3. Create a Resend API key.
+4. In Supabase open Edge Functions → Secrets.
+5. Add:
+   RESEND_API_KEY = your Resend API key
+   RESEND_FROM_EMAIL = Invoice Pro <invoices@your-verified-domain.com>
+6. Save. The function does not need to be redeployed.
+
+UNTIL RESEND IS CONFIGURED
+The Email window includes “Open email app.” It downloads the PDF and opens the
+computer or phone email application with the subject and message filled in.
+
+NEW FEATURES
+- Send invoice or receipt by email with PDF attachment
+- Payment reminder emails
+- Email subject and message templates
+- Reply-to email and online payment link
+- Sent date and send count
+- Secure ownership checks before email is sent
+- Record full or partial payments
+- Automatic payment receipts
+- Duplicate invoices and receipts
+- Share PDF with phone sharing tools
+- View and download branded PDFs
+- Improved document actions and status details
+
+PUBLISH
+1. Replace index.html and js/app.js in GitHub.
+2. Commit to main.
+3. Wait 2–3 minutes.
+4. Open:
+   https://dotcodigitals.github.io/invoice-pro/?email-upgrade=1
+5. Press Ctrl + Shift + R once.
+
+VALIDATION
+- JavaScript syntax check: passed
+- Broken .catch() calls: zero
+- Email composer: included
+- Payment recording: included
+- Duplicate and share actions: included

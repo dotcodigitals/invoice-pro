@@ -47,6 +47,10 @@ const shortDate = (value) => value
   ? new Date(`${value}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   : '—';
 
+const shortDateTime = (value) => value
+  ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  : '';
+
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
 const addDaysISO = (days) => {
@@ -287,6 +291,11 @@ function bindApp() {
   document.addEventListener('click', async (event) => {
     const viewButton = event.target.closest('[data-doc-view]');
     const pdfButton = event.target.closest('[data-doc-pdf]');
+    const emailButton = event.target.closest('[data-doc-email]');
+    const reminderButton = event.target.closest('[data-doc-reminder]');
+    const paymentButton = event.target.closest('[data-doc-payment]');
+    const duplicateButton = event.target.closest('[data-doc-duplicate]');
+    const shareButton = event.target.closest('[data-doc-share]');
     const paidButton = event.target.closest('[data-doc-paid]');
     const editClientButton = event.target.closest('[data-edit-client]');
     const deleteClientButton = event.target.closest('[data-delete-client]');
@@ -295,6 +304,11 @@ function bindApp() {
 
     if (viewButton) await viewDocument(viewButton.dataset.docView);
     if (pdfButton) await downloadDocumentPDF(pdfButton.dataset.docPdf);
+    if (emailButton) await openEmailComposer(emailButton.dataset.docEmail, 'document');
+    if (reminderButton) await openEmailComposer(reminderButton.dataset.docReminder, 'reminder');
+    if (paymentButton) openRecordPayment(paymentButton.dataset.docPayment);
+    if (duplicateButton) await duplicateDocument(duplicateButton.dataset.docDuplicate);
+    if (shareButton) await shareDocument(shareButton.dataset.docShare);
     if (paidButton) await markDocumentPaid(paidButton.dataset.docPaid);
     if (editClientButton) openClient(state.clients.find(client => client.id === editClientButton.dataset.editClient));
     if (deleteClientButton) await deleteClient(deleteClientButton.dataset.deleteClient);
@@ -396,20 +410,31 @@ function documentTable(documents, compact = false) {
       <tbody>
         ${documents.map(document => {
           const status = effectiveStatus(document);
-          const canMarkPaid = document.kind === 'invoice' && !['paid', 'cancelled'].includes(status);
+          const clientEmail = document.client_snapshot?.email || '';
+          const hasBalance = document.kind === 'invoice' && Number(document.balance || 0) > 0;
+          const canTakePayment = hasBalance && !['cancelled'].includes(status);
+          const canRemind = hasBalance && Boolean(clientEmail);
+          const sentMeta = document.last_sent_at
+            ? `<small class="send-meta">Emailed ${esc(shortDateTime(document.last_sent_at))}${Number(document.send_count || 0) > 1 ? ` · ${Number(document.send_count)} times` : ''}</small>`
+            : '<small class="send-meta">Not emailed yet</small>';
+
           return `
             <tr>
-              <td><strong>${esc(document.number)}</strong><br><small>${esc(document.kind)}</small></td>
-              <td>${esc(document.client_snapshot?.name || '—')}</td>
+              <td><strong>${esc(document.number)}</strong><br><small>${esc(document.kind)}</small>${sentMeta}</td>
+              <td>${esc(document.client_snapshot?.name || '—')}<br><small>${esc(clientEmail || 'No email')}</small></td>
               <td><span class="badge badge-${esc(status)}">${esc(status)}</span></td>
-              <td>${money(document.total)}</td>
+              <td>${money(document.total)}${document.kind === 'invoice' ? `<br><small>Balance ${money(document.balance)}</small>` : ''}</td>
               <td>${shortDate(document.issue_date)}</td>
               ${compact ? '' : `
                 <td>
                   <div class="table-actions">
+                    <button class="action-btn action-primary" data-doc-email="${attr(document.id)}">Email</button>
+                    ${canRemind ? `<button class="action-btn" data-doc-reminder="${attr(document.id)}">Reminder</button>` : ''}
+                    ${canTakePayment ? `<button class="action-btn paid" data-doc-payment="${attr(document.id)}">Payment</button>` : ''}
                     <button class="action-btn" data-doc-view="${attr(document.id)}">View</button>
                     <button class="action-btn" data-doc-pdf="${attr(document.id)}">PDF</button>
-                    ${canMarkPaid ? `<button class="action-btn paid" data-doc-paid="${attr(document.id)}">Mark paid</button>` : ''}
+                    <button class="action-btn" data-doc-share="${attr(document.id)}">Share</button>
+                    <button class="action-btn" data-doc-duplicate="${attr(document.id)}">Duplicate</button>
                   </div>
                 </td>
               `}
@@ -492,6 +517,10 @@ function fillSettings() {
   $('#setTaxRate').value = business.default_tax_rate || 0;
   $('#setTerms').value = business.default_terms || '';
   $('#setPaymentInstructions').value = business.payment_instructions || '';
+  $('#setEmailReplyTo').value = business.email_reply_to || business.email || '';
+  $('#setPaymentLink').value = business.payment_link || '';
+  $('#setEmailSubject').value = business.email_subject_template || 'Invoice {number} from {business}';
+  $('#setEmailMessage').value = business.email_message_template || 'Hello {client},\n\nPlease find {kind} {number} from {business} attached. The total is {total} and the balance due is {balance}.\n\nThank you.';
   state.logoDraft = undefined;
   renderLogoPreview(business.logo_data_url || '');
 }
@@ -575,7 +604,11 @@ async function saveSettings(event) {
     accent_color: $('#setColor').value,
     default_tax_rate: Number($('#setTaxRate').value || 0),
     default_terms: $('#setTerms').value.trim(),
-    payment_instructions: $('#setPaymentInstructions').value.trim()
+    payment_instructions: $('#setPaymentInstructions').value.trim(),
+    email_reply_to: $('#setEmailReplyTo').value.trim(),
+    payment_link: $('#setPaymentLink').value.trim(),
+    email_subject_template: $('#setEmailSubject').value.trim() || 'Invoice {number} from {business}',
+    email_message_template: $('#setEmailMessage').value.trim() || 'Hello {client},\n\nPlease find {kind} {number} from {business} attached.\n\nThank you.'
   };
 
   if (state.logoDraft !== undefined) patch.logo_data_url = state.logoDraft;
@@ -1042,7 +1075,7 @@ function hexToRgb(hex) {
   ];
 }
 
-async function downloadDocumentPDF(id) {
+async function buildDocumentPDF(id, saveFile = false) {
   try {
     toast('Preparing PDF...');
     const { document, items } = await getDocumentWithItems(id);
@@ -1218,42 +1251,308 @@ async function downloadDocumentPDF(id) {
     }
 
     const filename = `${document.number}-${(client.name || 'client').replace(/[^a-z0-9]+/gi, '-')}.pdf`;
-    pdf.save(filename);
-    toast('PDF downloaded.');
+    if (saveFile) {
+      pdf.save(filename);
+      toast('PDF downloaded.');
+    }
+    return { pdf, filename, document, items };
   } catch (error) {
     console.error(error);
+    throw error;
+  }
+}
+
+async function downloadDocumentPDF(id) {
+  try {
+    await buildDocumentPDF(id, true);
+  } catch (error) {
     toast(error.message || 'Unable to create PDF.');
   }
 }
 
-async function markDocumentPaid(id) {
+function templateValues(document) {
+  const client = document.client_snapshot || {};
+  return {
+    client: client.name || 'Customer',
+    business: state.business?.name || 'My Business',
+    number: document.number || '',
+    kind: document.kind || 'document',
+    total: money(document.total),
+    balance: money(document.balance),
+    due_date: shortDate(document.due_date),
+    issue_date: shortDate(document.issue_date)
+  };
+}
+
+function applyTemplate(template, document) {
+  return Object.entries(templateValues(document)).reduce(
+    (result, [key, value]) => result.replaceAll(`{${key}}`, value),
+    String(template || '')
+  );
+}
+
+async function readFunctionError(error) {
+  try {
+    if (error?.context?.json) return await error.context.json();
+  } catch {}
+  return null;
+}
+
+async function openEmailComposer(id, mode = 'document') {
   const document = state.documents.find(item => item.id === id);
-  if (!document) return;
-  if (!confirm(`Mark ${document.number} as fully paid?`)) return;
+  if (!document) return toast('Document not found.');
 
-  const { error } = await sb
-    .from('documents')
-    .update({
-      status: 'paid',
-      amount_paid: Number(document.total),
-      balance: 0,
-      paid_at: new Date().toISOString()
-    })
-    .eq('id', id);
+  const client = document.client_snapshot || {};
+  const isReminder = mode === 'reminder';
+  const subject = isReminder
+    ? `Payment reminder: Invoice ${document.number} from ${state.business.name}`
+    : applyTemplate(
+        state.business.email_subject_template || 'Invoice {number} from {business}',
+        document
+      );
+  const message = isReminder
+    ? `Hello ${client.name || 'Customer'},\n\nThis is a friendly reminder that invoice ${document.number} has a balance of ${money(document.balance)} due ${shortDate(document.due_date)}. Please contact us if payment has already been sent or you need assistance.\n\nThank you,\n${state.business.name}`
+    : applyTemplate(
+        state.business.email_message_template ||
+          'Hello {client},\n\nPlease find {kind} {number} from {business} attached. The total is {total} and the balance due is {balance}.\n\nThank you.',
+        document
+      );
 
+  modal(
+    isReminder ? 'Send payment reminder' : `Email ${document.kind}`,
+    document.number,
+    `
+      <div class="email-summary">
+        <div><span>Client</span><strong>${esc(client.name || '—')}</strong></div>
+        <div><span>Document</span><strong>${esc(document.number)}</strong></div>
+        <div><span>${document.kind === 'invoice' ? 'Balance' : 'Total'}</span><strong>${document.kind === 'invoice' ? money(document.balance) : money(document.total)}</strong></div>
+      </div>
+      <div class="form-grid">
+        <label class="span-2"><span>Send to</span><input id="emailRecipient" type="email" value="${attr(client.email || '')}" placeholder="client@example.com"></label>
+        <label class="span-2"><span>Subject</span><input id="emailSubject" value="${attr(subject)}"></label>
+        <label class="span-2"><span>Message</span><textarea id="emailMessage" rows="9">${esc(message)}</textarea></label>
+        <label class="span-2 checkbox-label"><input id="emailAttachPdf" type="checkbox" checked><span>Attach a professional PDF copy</span></label>
+      </div>
+      <div class="service-note">Sent securely from Invoice Pro. Client replies go to your business reply-to email.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="openEmailApp">Open email app</button>
+        <button type="button" class="btn btn-primary" id="sendEmailNow">${isReminder ? 'Send reminder' : 'Send email'}</button>
+      </div>
+    `
+  );
+
+  $('#openEmailApp').addEventListener('click', async () => {
+    const recipient = $('#emailRecipient').value.trim();
+    const emailSubject = $('#emailSubject').value.trim();
+    const emailMessage = $('#emailMessage').value.trim();
+    if (!recipient) return toast('Enter the client email address.');
+    if ($('#emailAttachPdf').checked) await downloadDocumentPDF(id);
+    location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailMessage + '\n\nPlease attach the downloaded PDF.')}`;
+  });
+
+  $('#sendEmailNow').addEventListener('click', async () => {
+    const button = $('#sendEmailNow');
+    const recipient = $('#emailRecipient').value.trim();
+    const emailSubject = $('#emailSubject').value.trim();
+    const emailMessage = $('#emailMessage').value.trim();
+    if (!recipient || !emailSubject || !emailMessage) {
+      return toast('Recipient, subject, and message are required.');
+    }
+
+    setButtonBusy(button, true, 'Sending...');
+    try {
+      let pdfBase64 = '';
+      let filename = `${document.number}.pdf`;
+      if ($('#emailAttachPdf').checked) {
+        const built = await buildDocumentPDF(id, false);
+        filename = built.filename;
+        pdfBase64 = built.pdf.output('datauristring').split(',')[1] || '';
+      }
+
+      const { data, error } = await sb.functions.invoke('send-invoice-email', {
+        body: {
+          documentId: id,
+          recipient,
+          subject: emailSubject,
+          message: emailMessage,
+          emailType: isReminder ? 'reminder' : (document.kind === 'receipt' ? 'receipt' : 'document'),
+          pdfBase64,
+          filename
+        }
+      });
+
+      if (error) {
+        const details = await readFunctionError(error);
+        if (details?.code === 'EMAIL_NOT_CONFIGURED') {
+          toast('Email provider setup is required. Use Open email app for now.');
+        } else {
+          toast(details?.error || error.message || 'Unable to send email.');
+        }
+        return;
+      }
+
+      if (!data?.success) return toast(data?.error || 'Unable to send email.');
+      $('#modal').close();
+      await refreshData();
+      toast(`Email sent to ${recipient}.`);
+    } catch (error) {
+      console.error(error);
+      toast(error.message || 'Unable to send email.');
+    } finally {
+      setButtonBusy(button, false);
+    }
+  });
+}
+
+async function duplicateDocument(id) {
+  const document = state.documents.find(item => item.id === id);
+  if (!document) return toast('Document not found.');
+  if (!confirm(`Create a new draft copy of ${document.number}?`)) return;
+
+  const { error } = await sb.rpc('duplicate_document', { p_document_id: id });
   if (error) return toast(error.message);
 
-  try {
-    await sb.rpc('track_usage', {
-      p_event_type: 'invoice_marked_paid',
-      p_metadata: { document_id: id }
-    });
-  } catch (error) {
-    console.warn('Usage tracking failed:', error);
-  }
-
   await refreshData();
-  toast('Invoice marked paid.');
+  toast('Draft copy created.');
+}
+
+function openRecordPayment(id) {
+  const document = state.documents.find(item => item.id === id);
+  if (!document) return toast('Invoice not found.');
+  const balance = Number(document.balance || 0);
+  if (balance <= 0) return toast('This invoice has no remaining balance.');
+
+  modal(
+    'Record payment',
+    document.number,
+    `
+      <div class="payment-callout"><span>Current balance</span><strong>${money(balance)}</strong></div>
+      <div class="form-grid">
+        <label><span>Payment amount</span><input id="paymentAmount" type="number" min="0.01" max="${balance}" step="0.01" value="${balance.toFixed(2)}"></label>
+        <label><span>Payment date</span><input id="paymentDate" type="datetime-local" value="${new Date().toISOString().slice(0,16)}"></label>
+        <label><span>Payment method</span><select id="paymentMethod"><option>Cash</option><option>Card</option><option>Zelle</option><option>Check</option><option>Bank transfer</option><option>Other</option></select></label>
+        <label><span>Reference</span><input id="paymentReference" placeholder="Transaction or check number"></label>
+        <label class="span-2"><span>Notes</span><textarea id="paymentNotes" placeholder="Optional payment note"></textarea></label>
+        <label class="span-2 checkbox-label"><input id="createReceipt" type="checkbox" checked><span>Create a receipt for this payment</span></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn btn-primary" id="savePayment">Record payment</button></div>
+    `
+  );
+
+  $('#savePayment').addEventListener('click', async () => {
+    const button = $('#savePayment');
+    const amount = Number($('#paymentAmount').value || 0);
+    if (!(amount > 0) || amount > balance) {
+      return toast('Enter a payment no greater than the balance.');
+    }
+
+    setButtonBusy(button, true, 'Recording...');
+    try {
+      const paidAt = new Date($('#paymentDate').value || Date.now()).toISOString();
+      const method = $('#paymentMethod').value;
+      const reference = $('#paymentReference').value.trim();
+      const notes = $('#paymentNotes').value.trim();
+      const newAmountPaid = Number(document.amount_paid || 0) + amount;
+      const newBalance = Math.max(0, Number(document.total || 0) - newAmountPaid);
+      const newStatus = newBalance <= 0 ? 'paid' : 'partial';
+
+      const { error: paymentError } = await sb.from('payments').insert({
+        document_id: document.id,
+        business_id: state.business.id,
+        amount,
+        method,
+        reference,
+        paid_at: paidAt,
+        notes
+      });
+      if (paymentError) return toast(paymentError.message);
+
+      const { error: updateError } = await sb.from('documents').update({
+        amount_paid: newAmountPaid,
+        balance: newBalance,
+        status: newStatus,
+        paid_at: newBalance <= 0 ? paidAt : document.paid_at
+      }).eq('id', document.id);
+      if (updateError) return toast(updateError.message);
+
+      if ($('#createReceipt').checked) {
+        const { data: receiptNumber, error: numberError } = await sb.rpc('next_document_number', { p_kind: 'receipt' });
+        if (!numberError) {
+          const { data: receipt, error: receiptError } = await sb.from('documents').insert({
+            business_id: state.business.id,
+            client_id: document.client_id,
+            kind: 'receipt',
+            number: receiptNumber,
+            status: 'paid',
+            issue_date: paidAt.slice(0, 10),
+            due_date: paidAt.slice(0, 10),
+            client_snapshot: document.client_snapshot,
+            subtotal: amount,
+            discount_type: 'fixed',
+            discount_value: 0,
+            discount_amount: 0,
+            tax_rate: 0,
+            tax_amount: 0,
+            shipping_amount: 0,
+            total: amount,
+            amount_paid: amount,
+            balance: 0,
+            payment_method: method,
+            payment_reference: reference,
+            notes: `Payment received for invoice ${document.number}${notes ? ` — ${notes}` : ''}`,
+            terms: '',
+            currency: document.currency || state.business.currency || 'USD',
+            paid_at: paidAt
+          }).select().single();
+
+          if (!receiptError && receipt) {
+            await sb.from('document_items').insert({
+              document_id: receipt.id,
+              business_id: state.business.id,
+              description: `Payment toward invoice ${document.number}`,
+              quantity: 1,
+              unit_price: amount,
+              taxable: false,
+              line_total: amount,
+              sort_order: 0
+            });
+          }
+        }
+      }
+
+      $('#modal').close();
+      await refreshData();
+      toast(newBalance <= 0 ? 'Payment recorded. Invoice is paid.' : 'Partial payment recorded.');
+    } finally {
+      setButtonBusy(button, false);
+    }
+  });
+}
+
+async function shareDocument(id) {
+  try {
+    const built = await buildDocumentPDF(id, false);
+    const blob = built.pdf.output('blob');
+    const file = new File([blob], built.filename, { type: 'application/pdf' });
+    const shareData = {
+      title: `${built.document.kind} ${built.document.number}`,
+      text: `${state.business.name} sent ${built.document.kind} ${built.document.number}.`,
+      files: [file]
+    };
+
+    if (navigator.canShare?.(shareData)) {
+      await navigator.share(shareData);
+    } else {
+      built.pdf.save(built.filename);
+      toast('PDF downloaded. You can now share it.');
+    }
+  } catch (error) {
+    if (error?.name !== 'AbortError') toast(error.message || 'Unable to share document.');
+  }
+}
+
+async function markDocumentPaid(id) {
+  openRecordPayment(id);
 }
 
 async function refreshData() {
