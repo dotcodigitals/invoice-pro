@@ -3,57 +3,721 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#5b5cf0" />
-  <meta name="description" content="Create professional invoices and receipts, track payments, and manage clients from one simple dashboard." />
-  <title>Invoice Pro — Smart invoicing for small business</title>
+  <meta name="theme-color" content="#1f4fd6" />
+  <meta name="description" content="Create professional invoices and receipts, track payments, and manage clients." />
+  <title>Invoice Pro | LIW WORGS INC</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --primary:#1f4fd6;
+      --primary-dark:#173da7;
+      --primary-soft:#edf3ff;
+      --nav:#0f172a;
+      --nav-hover:#1e293b;
+      --ink:#172033;
+      --muted:#667085;
+      --line:#e4e7ec;
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --success:#138a5b;
+      --warning:#b77900;
+      --danger:#c73535;
+      --shadow:0 12px 34px rgba(16,24,40,.08);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+      -webkit-font-smoothing:antialiased;
+    }
+    [hidden]{display:none!important}
+    button,input,textarea,select{font:inherit}
+    button{touch-action:manipulation}
+    input,textarea,select{
+      width:100%;
+      border:1px solid #d0d5dd;
+      border-radius:11px;
+      padding:12px 13px;
+      background:#fff;
+      color:var(--ink);
+      outline:none;
+    }
+    input:focus,textarea:focus,select:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 4px rgba(31,79,214,.11);
+    }
+    textarea{min-height:105px;resize:vertical}
+
+    /* LOGIN */
+    .auth-shell{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:minmax(0,1.05fr) minmax(380px,.75fr);
+      background:#fff;
+    }
+    .auth-hero{
+      min-height:100vh;
+      position:relative;
+      overflow:hidden;
+      padding:48px clamp(34px,5vw,78px);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      color:#fff;
+      background:
+        radial-gradient(circle at 80% 18%,rgba(95,150,255,.35),transparent 29%),
+        linear-gradient(145deg,#0d1d4b 0%,#183d9b 54%,#2c67e9 100%);
+    }
+    .auth-hero:after{
+      content:"";
+      position:absolute;
+      width:430px;
+      height:430px;
+      border-radius:50%;
+      background:rgba(255,255,255,.06);
+      right:-180px;
+      bottom:-170px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:800;
+      font-size:20px;
+      letter-spacing:-.03em;
+    }
+    .brand-mark{
+      width:42px;
+      height:42px;
+      border-radius:12px;
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+      background:#fff;
+      color:var(--primary);
+      font-size:13px;
+      font-weight:800;
+      box-shadow:0 12px 28px rgba(0,0,0,.18);
+    }
+    .brand-copy{display:flex;flex-direction:column;line-height:1.05}
+    .brand-copy small{
+      font-size:10px;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      opacity:.65;
+      margin-top:5px;
+    }
+    .hero-content{max-width:660px;margin:70px 0 40px;position:relative;z-index:1}
+    .hero-kicker{
+      display:inline-flex;
+      padding:8px 12px;
+      border:1px solid rgba(255,255,255,.25);
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.05em;
+    }
+    .hero-content h1{
+      margin:22px 0 18px;
+      max-width:650px;
+      font-size:clamp(42px,5.2vw,72px);
+      line-height:1.03;
+      letter-spacing:-.055em;
+    }
+    .hero-content h1 span{color:#bad1ff}
+    .hero-content p{
+      max-width:600px;
+      margin:0;
+      color:rgba(255,255,255,.78);
+      font-size:18px;
+      line-height:1.7;
+    }
+    .feature-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px 20px;
+      margin-top:26px;
+      font-size:14px;
+      font-weight:700;
+      color:rgba(255,255,255,.9);
+    }
+    .feature-row span:before{content:"✓";margin-right:7px;color:#9ff1bb}
+    .invoice-preview{
+      position:relative;
+      z-index:1;
+      width:min(540px,92%);
+      margin-left:auto;
+      background:#fff;
+      color:var(--ink);
+      border-radius:22px 22px 5px 5px;
+      padding:25px 27px 22px;
+      box-shadow:0 30px 70px rgba(0,0,0,.3);
+      transform:translateY(18px) rotate(-1deg);
+    }
+    .preview-head,.preview-meta,.preview-total{display:flex;justify-content:space-between;gap:20px}
+    .preview-logo{
+      width:45px;height:45px;border-radius:12px;
+      display:grid;place-items:center;background:var(--primary);color:#fff;font-weight:800;font-size:13px;
+    }
+    .preview-title{text-align:right}
+    .preview-title strong{display:block;letter-spacing:.12em;font-size:16px}
+    .preview-title span,.preview-meta small{font-size:10px;color:#98a2b3}
+    .preview-meta{margin-top:30px}
+    .preview-meta div{display:flex;flex-direction:column;gap:4px}
+    .preview-meta div:last-child{text-align:right}
+    .preview-meta strong{font-size:14px}
+    .preview-meta .amount{font-size:20px;color:var(--primary)}
+    .preview-lines{display:grid;gap:9px;margin:23px 0}
+    .preview-lines i{height:8px;border-radius:99px;background:#edf0f5}
+    .preview-lines i:nth-child(2){width:86%}
+    .preview-lines i:nth-child(3){width:94%}
+    .preview-total{border-top:1px solid #e8ebf0;padding-top:15px;align-items:center}
+    .preview-total strong{font-size:18px}
+    .auth-credit{
+      position:relative;
+      z-index:1;
+      margin:26px 0 0;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.15em;
+      color:rgba(255,255,255,.52);
+    }
+    .auth-panel{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:42px clamp(24px,5vw,72px);
+      background:#fff;
+    }
+    .auth-panel-inner{width:min(430px,100%)}
+    .mobile-brand{display:none;margin-bottom:34px;color:var(--ink)}
+    .mobile-brand .brand-mark{background:var(--primary);color:#fff}
+    .auth-pill{
+      display:inline-flex;
+      padding:7px 10px;
+      border-radius:999px;
+      background:var(--primary-soft);
+      color:var(--primary);
+      font-size:11px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.1em;
+    }
+    .auth-heading h2{
+      margin:17px 0 9px;
+      font-size:36px;
+      line-height:1.1;
+      letter-spacing:-.045em;
+    }
+    .auth-heading p{margin:0 0 26px;color:var(--muted);line-height:1.6}
+    .auth-form label,.form-grid label{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom:16px;
+      color:#344054;
+      font-size:13px;
+      font-weight:700;
+    }
+    .btn{
+      border:0;
+      border-radius:11px;
+      padding:12px 17px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      cursor:pointer;
+      font-size:13px;
+      font-weight:800;
+      transition:.16s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 18px rgba(31,79,214,.2)}
+    .btn-primary:hover{background:var(--primary-dark)}
+    .btn-secondary{background:#fff;color:#344054;border:1px solid var(--line)}
+    .btn-ghost{background:#f2f4f7;color:#344054}
+    .btn-block{width:100%}
+    .auth-submit{height:49px;margin-top:3px}
+    .auth-links{display:flex;justify-content:space-between;gap:12px;margin-top:13px}
+    .link-btn{
+      border:0;
+      background:none;
+      color:var(--primary);
+      font-size:13px;
+      font-weight:800;
+      cursor:pointer;
+      padding:8px 0;
+    }
+    .link-btn.muted{color:var(--muted)}
+    .auth-trust{
+      margin-top:26px;
+      padding-top:20px;
+      border-top:1px solid #eaecf0;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    /* APP */
+    .app-shell{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:250px minmax(0,1fr);
+      background:var(--bg);
+    }
+    .sidebar{
+      position:sticky;
+      top:0;
+      height:100vh;
+      display:flex;
+      flex-direction:column;
+      padding:24px 16px 18px;
+      color:#fff;
+      background:var(--nav);
+      overflow-y:auto;
+    }
+    .sidebar .brand-mark{background:#fff;color:var(--primary)}
+    .sidebar .brand-copy small{color:#8c9ab2;opacity:1}
+    .nav-label{
+      margin:34px 12px 10px;
+      color:#6f7d92;
+      font-size:10px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.15em;
+    }
+    .sidebar nav{display:grid;gap:6px}
+    .nav-item{
+      width:100%;
+      border:0;
+      border-radius:10px;
+      background:transparent;
+      color:#9aa8bd;
+      padding:11px 12px;
+      display:flex;
+      align-items:center;
+      gap:11px;
+      text-align:left;
+      cursor:pointer;
+      font-size:13px;
+      font-weight:700;
+    }
+    .nav-item:hover{background:var(--nav-hover);color:#fff}
+    .nav-item.active{background:var(--primary);color:#fff}
+    .nav-badge{
+      width:27px;height:27px;border-radius:8px;
+      display:grid;place-items:center;
+      background:rgba(255,255,255,.08);
+      font-size:11px;font-weight:800;flex:0 0 auto;
+    }
+    .nav-item.active .nav-badge{background:rgba(255,255,255,.17)}
+    .sidebar-bottom{margin-top:auto;padding-top:20px}
+    .user-chip{
+      display:flex;align-items:center;gap:10px;
+      padding:11px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.035);
+      border-radius:12px;
+      margin-bottom:10px;
+    }
+    .avatar{
+      width:37px;height:37px;border-radius:10px;
+      display:grid;place-items:center;
+      background:#315ee1;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto;
+    }
+    .user-copy{min-width:0}
+    .user-copy strong,.user-copy small{
+      display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .user-copy strong{font-size:13px}
+    .user-copy small{margin-top:3px;color:#8290a5;font-size:10px;max-width:150px}
+    .btn-sidebar{
+      width:100%;
+      justify-content:flex-start;
+      background:transparent;
+      color:#9aa8bd;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .btn-sidebar:hover{background:var(--nav-hover);color:#fff}
+    .main{min-width:0;padding:0 32px 48px}
+    .topbar{
+      min-height:92px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      border-bottom:1px solid var(--line);
+      margin-bottom:26px;
+    }
+    .page-heading h1{margin:3px 0 0;font-size:29px;letter-spacing:-.04em}
+    .eyebrow,.panel-kicker,.section-label,.page-intro span{
+      color:var(--primary);
+      font-size:10px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+    }
+    .top-actions{display:flex;gap:10px}
+    .page{display:none}
+    .page.active{display:block}
+
+    .welcome-panel{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:28px;
+      padding:30px;
+      border-radius:20px;
+      color:#fff;
+      background:linear-gradient(135deg,#15358c,#2864e5);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .welcome-content{max-width:650px}
+    .welcome-chip{
+      display:inline-flex;
+      padding:7px 10px;
+      border:1px solid rgba(255,255,255,.22);
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      font-size:11px;
+      font-weight:700;
+    }
+    .welcome-panel h2{margin:16px 0 10px;font-size:30px;letter-spacing:-.04em}
+    .welcome-panel p{margin:0;color:rgba(255,255,255,.78);line-height:1.65}
+    .welcome-action{
+      margin-top:20px;
+      border:0;
+      border-radius:10px;
+      padding:11px 14px;
+      background:#fff;
+      color:#15358c;
+      font-weight:800;
+      cursor:pointer;
+    }
+    .welcome-visual{
+      width:195px;height:125px;flex:0 0 auto;
+      position:relative;
+      border-radius:17px;
+      background:rgba(255,255,255,.1);
+    }
+    .paper{
+      position:absolute;
+      width:108px;height:128px;
+      right:31px;top:18px;
+      padding:14px;
+      background:#fff;
+      border-radius:10px;
+      transform:rotate(5deg);
+      box-shadow:0 18px 38px rgba(0,0,0,.18);
+    }
+    .paper b{display:block;height:8px;width:55%;border-radius:99px;background:#315ee1}
+    .paper i{display:block;height:5px;border-radius:99px;background:#e5e9f1;margin-top:10px}
+    .paper strong{display:block;color:#172033;margin-top:25px;font-size:13px}
+    .section-heading{margin:28px 0 14px}
+    .section-heading h2{margin:5px 0 0;font-size:22px;letter-spacing:-.03em}
+    .stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .stat-card{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:19px;
+      box-shadow:0 5px 18px rgba(16,24,40,.04);
+    }
+    .stat-top{display:flex;align-items:center;gap:10px}
+    .stat-dot{width:10px;height:10px;border-radius:50%;background:var(--primary)}
+    .stat-card:nth-child(2) .stat-dot{background:#f59e0b}
+    .stat-card:nth-child(3) .stat-dot{background:#16a36b}
+    .stat-card:nth-child(4) .stat-dot{background:#2e90fa}
+    .stat-label{color:var(--muted);font-size:12px;font-weight:700}
+    .stat-card strong{display:block;margin:13px 0 5px;font-size:26px;letter-spacing:-.04em}
+    .stat-card small{color:#98a2b3;font-size:11px}
+    .dashboard-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:16px;margin-top:16px}
+    .panel{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:17px;
+      padding:20px;
+      box-shadow:0 6px 20px rgba(16,24,40,.04);
+    }
+    .panel-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:17px;
+    }
+    .panel-head h3{margin:5px 0 4px;font-size:17px}
+    .panel-head p,.page-intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+    .quick-grid{display:grid;gap:9px}
+    .quick-grid button{
+      border:1px solid var(--line);
+      border-radius:11px;
+      background:#fff;
+      padding:13px;
+      display:flex;
+      align-items:center;
+      gap:11px;
+      text-align:left;
+      cursor:pointer;
+    }
+    .quick-grid button:hover{background:#f8faff;border-color:#cbd7f6}
+    .quick-letter{
+      width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+      background:var(--primary-soft);color:var(--primary);font-weight:800;flex:0 0 auto;
+    }
+    .quick-grid strong,.quick-grid small{display:block}
+    .quick-grid strong{font-size:12px}
+    .quick-grid small{margin-top:3px;color:var(--muted);font-size:10px}
+    .table-wrap{overflow:auto}
+    .data-table{width:100%;border-collapse:collapse}
+    .data-table th,.data-table td{
+      padding:12px 9px;
+      border-bottom:1px solid #edf0f3;
+      text-align:left;
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .data-table th{
+      color:#7a8496;
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .badge{
+      display:inline-flex;
+      border-radius:999px;
+      padding:5px 8px;
+      font-size:10px;
+      font-weight:800;
+      text-transform:capitalize;
+    }
+    .badge-paid{background:#e7f7ef;color:#0e7650}
+    .badge-draft{background:#eef1f5;color:#596579}
+    .badge-sent,.badge-partial{background:#fff5d9;color:#8c6000}
+    .badge-overdue,.badge-cancelled{background:#fdeaea;color:#a72f2f}
+    .page-intro{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:20px;
+      margin-bottom:18px;
+    }
+    .page-intro h2{margin:5px 0 6px;font-size:25px;letter-spacing:-.04em}
+    .search{max-width:300px}
+    .card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+    .mini-card{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:17px;
+      background:#fff;
+    }
+    .mini-card h4{margin:0 0 7px;font-size:15px}
+    .mini-card p{margin:4px 0;color:var(--muted);font-size:12px}
+    .mini-actions{display:flex;gap:8px;margin-top:13px}
+    .settings-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}
+    .settings-tip{
+      border-radius:17px;
+      padding:22px;
+      color:#fff;
+      background:linear-gradient(145deg,#132e78,#275fd4);
+      align-self:start;
+    }
+    .settings-tip h3{margin:15px 0 8px}
+    .settings-tip p{color:rgba(255,255,255,.76);line-height:1.6;font-size:13px}
+    .tip-icon{
+      width:38px;height:38px;border-radius:10px;
+      display:grid;place-items:center;background:rgba(255,255,255,.12)
+    }
+    .tip-line{border-top:1px solid rgba(255,255,255,.15);padding-top:16px;margin-top:18px;font-size:11px}
+    .tip-line b,.tip-line span{display:block}
+    .tip-line span{margin-top:4px;color:rgba(255,255,255,.7);line-height:1.5}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
+    .span-2{grid-column:span 2}
+    .form-footer{display:flex;justify-content:flex-end}
+    .color-field,.input-suffix{display:flex;align-items:center;gap:10px}
+    .color-field input{width:55px;height:44px;padding:4px}
+    .color-field span{color:var(--muted);font-size:12px}
+    .input-suffix{position:relative}
+    .input-suffix b{position:absolute;right:13px;color:var(--muted)}
+    .admin-banner{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:25px;
+      padding:27px;
+      border-radius:18px;
+      color:#fff;
+      background:linear-gradient(135deg,#111827,#263d78);
+      margin-bottom:16px;
+    }
+    .admin-banner h2{margin:8px 0 7px}
+    .admin-banner p{margin:0;color:#cad5e8}
+    .admin-pill{
+      display:inline-flex;padding:6px 9px;border-radius:999px;
+      background:rgba(255,255,255,.1);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em
+    }
+    .admin-icon{
+      width:58px;height:58px;border-radius:16px;display:grid;place-items:center;
+      background:rgba(255,255,255,.1);font-size:23px;font-weight:800
+    }
+    .admin-stats{margin-bottom:16px}
+    .modal{
+      width:min(900px,94vw);
+      max-height:90vh;
+      overflow:auto;
+      border:0;
+      border-radius:18px;
+      padding:0;
+      box-shadow:0 30px 90px rgba(0,0,0,.28);
+    }
+    .modal::backdrop{background:rgba(15,23,42,.58)}
+    .modal form{padding:22px}
+    .modal-head{
+      display:flex;justify-content:space-between;align-items:flex-start;
+      gap:18px;margin-bottom:18px;
+    }
+    .modal-head h2{margin:4px 0 0}
+    .icon-btn{
+      width:36px;height:36px;border:0;border-radius:50%;
+      background:#eef1f5;color:#344054;font-size:22px;cursor:pointer
+    }
+    .line-items{display:grid;gap:9px}
+    .line-row{
+      display:grid;
+      grid-template-columns:minmax(180px,2fr) .6fr .8fr .8fr auto;
+      gap:8px;
+      align-items:end;
+    }
+    .line-row label{margin-bottom:0}
+    .totals-box{
+      width:min(360px,100%);
+      margin:18px 0 0 auto;
+      padding:15px;
+      border-radius:13px;
+      background:#f7f9fc;
+    }
+    .total-line{display:flex;justify-content:space-between;padding:7px 0;font-size:13px}
+    .total-line.grand{
+      margin-top:5px;padding-top:13px;border-top:1px solid var(--line);
+      font-size:18px;font-weight:800
+    }
+    .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+    .toast{
+      position:fixed;right:20px;bottom:20px;z-index:100;
+      padding:12px 15px;border-radius:11px;
+      background:#172033;color:#fff;
+      opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s;
+      font-size:12px;font-weight:700;
+    }
+    .toast.show{opacity:1;transform:none}
+    .empty{text-align:center;padding:34px;color:var(--muted);font-size:13px}
+
+    @media(max-width:1050px){
+      .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .dashboard-grid{grid-template-columns:1fr}
+      .card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .settings-layout{grid-template-columns:1fr}
+    }
+
+    @media(max-width:780px){
+      .auth-shell{grid-template-columns:1fr}
+      .auth-hero{display:none}
+      .auth-panel{padding:32px 20px}
+      .mobile-brand{display:flex}
+      .app-shell{display:block}
+      .sidebar{
+        position:fixed;
+        z-index:50;
+        left:0;right:0;bottom:0;top:auto;
+        width:100%;height:auto;
+        padding:7px 8px;
+        border-top:1px solid rgba(255,255,255,.1);
+      }
+      .sidebar>.brand,.nav-label,.sidebar-bottom{display:none}
+      .sidebar nav{grid-template-columns:repeat(5,1fr);gap:3px}
+      .nav-item{
+        min-width:0;
+        padding:8px 3px;
+        flex-direction:column;
+        gap:4px;
+        text-align:center;
+        font-size:9px;
+      }
+      .nav-badge{width:25px;height:25px}
+      .admin-only{display:none!important}
+      .main{padding:0 15px 82px}
+      .topbar{min-height:82px;margin-bottom:20px}
+      .page-heading h1{font-size:24px}
+      .top-actions .btn-secondary{display:none}
+      .welcome-panel{padding:23px}
+      .welcome-panel h2{font-size:24px}
+      .welcome-visual{display:none}
+      .stat-grid{grid-template-columns:1fr 1fr;gap:10px}
+      .stat-card{padding:15px}
+      .stat-card strong{font-size:21px}
+      .page-intro{align-items:flex-start;flex-direction:column}
+      .card-grid{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+      .span-2{grid-column:span 1}
+      .line-row{grid-template-columns:1fr 1fr}
+      .line-row>*:first-child{grid-column:span 2}
+      .panel{padding:16px}
+    }
+
+    @media(max-width:460px){
+      .stat-grid{grid-template-columns:1fr}
+      .top-actions .btn{padding:11px 13px}
+      .auth-heading h2{font-size:31px}
+    }
+  </style>
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <section id="authView" class="auth-shell">
     <div class="auth-hero">
-      <div class="auth-orb auth-orb-one"></div>
-      <div class="auth-orb auth-orb-two"></div>
-
-      <div class="brand brand-light">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M7 3.75h8.5L19 7.25v13H7z"/><path d="M15.5 3.75v3.5H19M10 11h6M10 14.5h6M10 18h4"/></svg>
-        </span>
+      <div class="brand">
+        <span class="brand-mark">IP</span>
         <span class="brand-copy">Invoice Pro<small>Smart business billing</small></span>
       </div>
 
       <div class="hero-content">
-        <span class="hero-kicker"><i></i> Built for growing businesses</span>
-        <h1>Get paid faster.<br><span>Look professional</span> doing it.</h1>
-        <p>Create polished invoices and receipts, keep client records organized, and see what is paid or outstanding from one simple dashboard.</p>
-
+        <span class="hero-kicker">Built for small businesses</span>
+        <h1>Professional billing.<br><span>Without the headache.</span></h1>
+        <p>Create invoices and receipts, manage clients, and track what has been paid from one easy business dashboard.</p>
         <div class="feature-row">
-          <span><b>✓</b> Professional documents</span>
-          <span><b>✓</b> Secure cloud access</span>
-          <span><b>✓</b> Works on every device</span>
+          <span>Professional documents</span>
+          <span>Secure cloud access</span>
+          <span>Phone and computer ready</span>
         </div>
       </div>
 
-      <div class="invoice-mockup" aria-hidden="true">
-        <div class="mockup-top">
-          <div class="mock-logo">IP</div>
-          <div class="mock-title"><strong>INVOICE</strong><span>#INV-2026-00128</span></div>
+      <div class="invoice-preview" aria-hidden="true">
+        <div class="preview-head">
+          <div class="preview-logo">IP</div>
+          <div class="preview-title"><strong>INVOICE</strong><span>#INV-2026-00128</span></div>
         </div>
-        <div class="mock-meta">
+        <div class="preview-meta">
           <div><small>Billed to</small><strong>Harbor &amp; Co.</strong><span>Brooklyn, NY</span></div>
-          <div class="mock-due"><small>Amount due</small><strong>$2,480.00</strong><span>Due Aug 15, 2026</span></div>
+          <div><small>Amount due</small><strong class="amount">$2,480.00</strong><span>Due Aug 15, 2026</span></div>
         </div>
-        <div class="mock-lines">
-          <span></span><span></span><span></span>
-        </div>
-        <div class="mock-total"><span>Total</span><strong>$2,480.00</strong></div>
-        <div class="paid-stamp">READY TO SEND</div>
+        <div class="preview-lines"><i></i><i></i><i></i></div>
+        <div class="preview-total"><span>Total</span><strong>$2,480.00</strong></div>
       </div>
 
       <p class="auth-credit">A LIW WORGS INC digital business solution</p>
@@ -62,9 +726,7 @@
     <div class="auth-panel">
       <div class="auth-panel-inner">
         <div class="mobile-brand brand">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M7 3.75h8.5L19 7.25v13H7z"/><path d="M15.5 3.75v3.5H19M10 11h6M10 14.5h6M10 18h4"/></svg>
-          </span>
+          <span class="brand-mark">IP</span>
           <span class="brand-copy">Invoice Pro<small>Smart business billing</small></span>
         </div>
 
@@ -81,10 +743,7 @@
           </div>
           <label><span>Email address</span><input id="email" type="email" autocomplete="email" placeholder="name@business.com" required /></label>
           <label><span>Password</span><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required /></label>
-          <button class="btn btn-primary btn-block auth-submit" type="submit" id="authSubmit">
-            <span>Sign in</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
+          <button class="btn btn-primary btn-block auth-submit" type="submit" id="authSubmit">Sign in</button>
         </form>
 
         <div class="auth-links">
@@ -92,43 +751,26 @@
           <button class="link-btn muted" id="forgotPassword">Forgot password?</button>
         </div>
 
-        <div class="auth-trust">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
-          <span>Your business records are private and protected.</span>
-        </div>
+        <div class="auth-trust">Your business records are private and protected.</div>
       </div>
     </div>
   </section>
 
   <div id="appView" class="app-shell" hidden>
     <aside class="sidebar">
-      <div class="brand sidebar-brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M7 3.75h8.5L19 7.25v13H7z"/><path d="M15.5 3.75v3.5H19M10 11h6M10 14.5h6M10 18h4"/></svg>
-        </span>
+      <div class="brand">
+        <span class="brand-mark">IP</span>
         <span class="brand-copy">Invoice Pro<small>Business workspace</small></span>
       </div>
 
       <div class="nav-label">Workspace</div>
       <nav id="nav">
-        <button class="nav-item active" data-page="dashboard">
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span>Dashboard</span>
-        </button>
-        <button class="nav-item" data-page="documents">
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg></span><span>Invoices &amp; receipts</span>
-        </button>
-        <button class="nav-item" data-page="clients">
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.4-5 5.5-5s4.9 1.8 5.5 5M16 8h5M18.5 5.5v5"/></svg></span><span>Clients</span>
-        </button>
-        <button class="nav-item" data-page="catalog">
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5z"/><path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg></span><span>Products &amp; services</span>
-        </button>
-        <button class="nav-item" data-page="settings">
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></span><span>Business settings</span>
-        </button>
-        <button class="nav-item admin-only" data-page="admin" hidden>
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6z"/><path d="M9 12h6M12 9v6"/></svg></span><span>Owner admin</span>
-        </button>
+        <button class="nav-item active" data-page="dashboard"><span class="nav-badge">D</span><span>Dashboard</span></button>
+        <button class="nav-item" data-page="documents"><span class="nav-badge">I</span><span>Invoices &amp; receipts</span></button>
+        <button class="nav-item" data-page="clients"><span class="nav-badge">C</span><span>Clients</span></button>
+        <button class="nav-item" data-page="catalog"><span class="nav-badge">P</span><span>Products &amp; services</span></button>
+        <button class="nav-item" data-page="settings"><span class="nav-badge">S</span><span>Business settings</span></button>
+        <button class="nav-item admin-only" data-page="admin" hidden><span class="nav-badge">A</span><span>Owner admin</span></button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -136,9 +778,7 @@
           <div class="avatar" id="avatar">U</div>
           <div class="user-copy"><strong id="sidebarName">User</strong><small id="sidebarEmail"></small></div>
         </div>
-        <button class="btn btn-sidebar btn-block" id="signOut">
-          <svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10"/></svg><span>Sign out</span>
-        </button>
+        <button class="btn btn-sidebar" id="signOut">Sign out</button>
       </div>
     </aside>
 
@@ -149,8 +789,8 @@
           <h1 id="pageTitle">Dashboard</h1>
         </div>
         <div class="top-actions">
-          <button class="btn btn-secondary" id="newReceiptBtn"><span class="btn-symbol">+</span> New receipt</button>
-          <button class="btn btn-primary" id="newInvoiceBtn"><span class="btn-symbol">+</span> New invoice</button>
+          <button class="btn btn-secondary" id="newReceiptBtn">+ New receipt</button>
+          <button class="btn btn-primary" id="newInvoiceBtn">+ New invoice</button>
         </div>
       </header>
 
@@ -160,75 +800,70 @@
             <span class="welcome-chip">Your billing command center</span>
             <h2>Stay organized. Bill confidently.</h2>
             <p>Create invoices, record receipts, and keep a clear view of money coming into your business.</p>
-            <button class="welcome-action" data-action="invoice">Create an invoice <span>→</span></button>
+            <button class="welcome-action" data-action="invoice">Create an invoice →</button>
           </div>
           <div class="welcome-visual" aria-hidden="true">
-            <div class="mini-doc doc-back"></div>
-            <div class="mini-doc doc-front"><span></span><b></b><i></i><i></i><em>$1,840.00</em></div>
+            <div class="paper"><b></b><i></i><i></i><i></i><strong>$1,840.00</strong></div>
           </div>
         </article>
 
-        <div class="section-heading"><div><span>At a glance</span><h2>Business summary</h2></div></div>
+        <div class="section-heading"><span class="section-label">At a glance</span><h2>Business summary</h2></div>
+
         <div class="stat-grid">
-          <article class="stat-card stat-purple">
-            <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span><span class="stat-label">Total invoiced</span></div>
-            <strong id="statInvoiced">$0.00</strong><small>All active invoices</small>
-          </article>
-          <article class="stat-card stat-amber">
-            <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="stat-label">Outstanding</span></div>
-            <strong id="statOutstanding">$0.00</strong><small>Waiting for payment</small>
-          </article>
-          <article class="stat-card stat-green">
-            <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span class="stat-label">Paid</span></div>
-            <strong id="statPaid">$0.00</strong><small>Collected so far</small>
-          </article>
-          <article class="stat-card stat-blue">
-            <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.4-5 5.5-5s4.9 1.8 5.5 5M16 8h5M18.5 5.5v5"/></svg></span><span class="stat-label">Clients</span></div>
-            <strong id="statClients">0</strong><small>Saved client records</small>
-          </article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-dot"></span><span class="stat-label">Total invoiced</span></div><strong id="statInvoiced">$0.00</strong><small>All active invoices</small></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-dot"></span><span class="stat-label">Outstanding</span></div><strong id="statOutstanding">$0.00</strong><small>Waiting for payment</small></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-dot"></span><span class="stat-label">Paid</span></div><strong id="statPaid">$0.00</strong><small>Collected so far</small></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-dot"></span><span class="stat-label">Clients</span></div><strong id="statClients">0</strong><small>Saved client records</small></article>
         </div>
 
         <div class="dashboard-grid">
-          <article class="panel panel-wide">
-            <div class="panel-head"><div><span class="panel-kicker">Activity</span><h3>Recent invoices &amp; receipts</h3><p>Your newest business documents appear here.</p></div><button class="link-btn arrow-link" data-go="documents">View all <span>→</span></button></div>
+          <article class="panel">
+            <div class="panel-head"><div><span class="panel-kicker">Activity</span><h3>Recent invoices &amp; receipts</h3><p>Your newest documents appear here.</p></div><button class="link-btn" data-go="documents">View all</button></div>
             <div id="recentDocuments" class="table-wrap"></div>
           </article>
-          <article class="panel quick-panel">
-            <div class="panel-head"><div><span class="panel-kicker">Shortcuts</span><h3>Quick actions</h3><p>Start your most common tasks.</p></div></div>
+
+          <article class="panel">
+            <div class="panel-head"><div><span class="panel-kicker">Shortcuts</span><h3>Quick actions</h3><p>Start your common tasks.</p></div></div>
             <div class="quick-grid">
-              <button data-action="invoice"><span class="quick-icon qi-purple"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h5"/></svg></span><span><strong>Create invoice</strong><small>Bill a customer</small></span><b>›</b></button>
-              <button data-action="receipt"><span class="quick-icon qi-green"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span><strong>Create receipt</strong><small>Record a payment</small></span><b>›</b></button>
-              <button data-action="client"><span class="quick-icon qi-blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.4-5 5.5-5s4.9 1.8 5.5 5M16 8h5M18.5 5.5v5"/></svg></span><span><strong>Add client</strong><small>Save contact details</small></span><b>›</b></button>
-              <button data-go="settings"><span class="quick-icon qi-amber"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16V8M12 16V4M17 16v-6"/></svg></span><span><strong>Update branding</strong><small>Customize your account</small></span><b>›</b></button>
+              <button data-action="invoice"><span class="quick-letter">I</span><span><strong>Create invoice</strong><small>Bill a customer</small></span></button>
+              <button data-action="receipt"><span class="quick-letter">R</span><span><strong>Create receipt</strong><small>Record a payment</small></span></button>
+              <button data-action="client"><span class="quick-letter">C</span><span><strong>Add client</strong><small>Save contact details</small></span></button>
+              <button data-go="settings"><span class="quick-letter">B</span><span><strong>Update branding</strong><small>Customize your business</small></span></button>
             </div>
           </article>
         </div>
       </section>
 
       <section id="page-documents" class="page">
-        <div class="page-intro"><div><span>Billing documents</span><h2>Invoices &amp; receipts</h2><p>Search, review, and manage everything you have created.</p></div></div>
+        <div class="page-intro"><div><span>Billing documents</span><h2>Invoices &amp; receipts</h2><p>Search and manage everything you have created.</p></div></div>
         <div class="panel">
-          <div class="panel-head panel-head-tools"><div><span class="panel-kicker">All documents</span><h3>Your billing history</h3></div><div class="search-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="documentSearch" class="search" placeholder="Search invoice number or client" /></div></div>
+          <div class="panel-head"><div><span class="panel-kicker">All documents</span><h3>Your billing history</h3></div><input id="documentSearch" class="search" placeholder="Search number or client" /></div>
           <div id="documentsTable" class="table-wrap"></div>
         </div>
       </section>
 
       <section id="page-clients" class="page">
-        <div class="page-intro page-intro-actions"><div><span>Customer records</span><h2>Clients</h2><p>Save client details once and create invoices faster.</p></div><button class="btn btn-primary" id="addClientBtn"><span class="btn-symbol">+</span> Add client</button></div>
+        <div class="page-intro"><div><span>Customer records</span><h2>Clients</h2><p>Save client details once and invoice faster.</p></div><button class="btn btn-primary" id="addClientBtn">+ Add client</button></div>
         <div class="panel"><div id="clientsGrid" class="card-grid"></div></div>
       </section>
 
       <section id="page-catalog" class="page">
-        <div class="page-intro page-intro-actions"><div><span>Reusable items</span><h2>Products &amp; services</h2><p>Save common services and prices for faster billing.</p></div><button class="btn btn-primary" id="addCatalogBtn"><span class="btn-symbol">+</span> Add item</button></div>
+        <div class="page-intro"><div><span>Reusable items</span><h2>Products &amp; services</h2><p>Save common services and prices.</p></div><button class="btn btn-primary" id="addCatalogBtn">+ Add item</button></div>
         <div class="panel"><div id="catalogGrid" class="card-grid"></div></div>
       </section>
 
       <section id="page-settings" class="page">
         <div class="page-intro"><div><span>Your brand</span><h2>Business settings</h2><p>These details appear on invoices and receipts.</p></div></div>
         <div class="settings-layout">
-          <aside class="settings-tip"><span class="tip-icon">✦</span><h3>Make it yours</h3><p>Add accurate business details and choose an accent color that matches your brand.</p><div class="tip-line"><b>Tip</b><span>Complete profiles make invoices look more trustworthy.</span></div></aside>
-          <div class="panel form-panel">
-            <div class="panel-head"><div><span class="panel-kicker">Business profile</span><h3>Company information</h3><p>Keep your contact and payment information current.</p></div></div>
+          <aside class="settings-tip">
+            <span class="tip-icon">✓</span>
+            <h3>Make it yours</h3>
+            <p>Add accurate business details and choose a color that matches your brand.</p>
+            <div class="tip-line"><b>Tip</b><span>Complete profiles make invoices look more trustworthy.</span></div>
+          </aside>
+
+          <div class="panel">
+            <div class="panel-head"><div><span class="panel-kicker">Business profile</span><h3>Company information</h3><p>Keep your contact and payment details current.</p></div></div>
             <form id="settingsForm" class="form-grid">
               <label><span>Business name</span><input id="setBusinessName" required /></label>
               <label><span>Business email</span><input id="setEmail" type="email" /></label>
@@ -239,7 +874,7 @@
               <label><span>State</span><input id="setState" /></label>
               <label><span>ZIP code</span><input id="setZip" /></label>
               <label><span>Tax ID</span><input id="setTaxId" /></label>
-              <label><span>Accent color</span><div class="color-field"><input id="setColor" type="color" value="#5b5cf0" /><span>Choose brand color</span></div></label>
+              <label><span>Accent color</span><div class="color-field"><input id="setColor" type="color" value="#1f4fd6" /><span>Choose brand color</span></div></label>
               <label><span>Default tax rate</span><div class="input-suffix"><input id="setTaxRate" type="number" step="0.01" min="0" /><b>%</b></div></label>
               <label class="span-2"><span>Payment instructions</span><textarea id="setPaymentInstructions" placeholder="Example: Pay by Zelle, card, check, or bank transfer..."></textarea></label>
               <div class="span-2 form-footer"><button class="btn btn-primary">Save business settings</button></div>
@@ -249,14 +884,17 @@
       </section>
 
       <section id="page-admin" class="page">
-        <div class="admin-banner"><div><span class="admin-pill">Platform owner</span><h2>Invoice Pro usage center</h2><p>Track account growth and see how actively businesses are using the platform.</p></div><div class="admin-shield"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div></div>
+        <div class="admin-banner">
+          <div><span class="admin-pill">Platform owner</span><h2>Invoice Pro usage center</h2><p>Track account growth and see how businesses use the platform.</p></div>
+          <div class="admin-icon">A</div>
+        </div>
         <div class="stat-grid admin-stats">
           <article class="stat-card"><span class="stat-label">Registered users</span><strong id="adminUsers">0</strong><small>Total customer accounts</small></article>
           <article class="stat-card"><span class="stat-label">Active users (30d)</span><strong id="adminActive">0</strong><small>Recent platform activity</small></article>
           <article class="stat-card"><span class="stat-label">Total invoices</span><strong id="adminInvoices">0</strong><small>Invoices created</small></article>
           <article class="stat-card"><span class="stat-label">Documents created</span><strong id="adminDocuments">0</strong><small>Invoices and receipts</small></article>
         </div>
-        <div class="panel"><div class="panel-head"><div><span class="panel-kicker">Customer usage</span><h3>Business accounts</h3><p>See account activity across the platform.</p></div></div><div id="adminUsersTable" class="table-wrap"></div></div>
+        <div class="panel"><div class="panel-head"><div><span class="panel-kicker">Customer usage</span><h3>Business accounts</h3><p>See activity across the platform.</p></div></div><div id="adminUsersTable" class="table-wrap"></div></div>
       </section>
     </main>
   </div>
@@ -271,6 +909,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=20260723-2"></script>
 </body>
 </html>
