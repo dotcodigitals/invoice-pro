@@ -162,7 +162,11 @@ async function loadBase() {
   state.catalog = catalog || [];
   state.documents = documents || [];
 
-  await sb.rpc('touch_my_session').catch(() => {});
+  try {
+    await sb.rpc('touch_my_session');
+  } catch (error) {
+    console.warn('Session tracking failed:', error);
+  }
 }
 
 function bindAuth() {
@@ -931,10 +935,14 @@ async function saveDocument(kind) {
     return toast(itemsError.message);
   }
 
-  await sb.rpc('track_usage', {
-    p_event_type: `${kind}_created`,
-    p_metadata: { document_id: document.id }
-  }).catch(() => {});
+  try {
+    await sb.rpc('track_usage', {
+      p_event_type: `${kind}_created`,
+      p_metadata: { document_id: document.id }
+    });
+  } catch (error) {
+    console.warn('Usage tracking failed:', error);
+  }
 
   setButtonBusy(button, false);
   $('#modal').close();
@@ -1235,10 +1243,14 @@ async function markDocumentPaid(id) {
 
   if (error) return toast(error.message);
 
-  await sb.rpc('track_usage', {
-    p_event_type: 'invoice_marked_paid',
-    p_metadata: { document_id: id }
-  }).catch(() => {});
+  try {
+    await sb.rpc('track_usage', {
+      p_event_type: 'invoice_marked_paid',
+      p_metadata: { document_id: id }
+    });
+  } catch (error) {
+    console.warn('Usage tracking failed:', error);
+  }
 
   await refreshData();
   toast('Invoice marked paid.');
